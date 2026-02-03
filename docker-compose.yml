@@ -1,0 +1,53 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: fastapi_postgres
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: fast_api
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - app-network
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fastapi_app
+    ports:
+      - "8080:8000"
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: fast_api
+      DB_USER: admin
+      DB_PASSWORD: admin
+      SECRET_KEY: mysupersecret_secretsecretsecretkey!123
+      ADMIN_EMAIL: admin@gmail.com
+      ADMIN_FULLNAME: admin
+      ADMIN_PASSWORD: admin
+    volumes:
+      - ./src:/app/src
+      - ./pyproject.toml:/app/pyproject.toml
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - app-network
+    command: uvicorn src.main:app --host 0.0.0.0 --port 8000 --log-level info --reload
+
+volumes:
+  postgres_data:
+
+networks:
+  app-network:
+    driver: bridge
