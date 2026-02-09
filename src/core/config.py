@@ -1,4 +1,8 @@
+import os
+
 import pydantic_settings
+from pydantic_settings import SettingsConfigDict
+
 
 class Config(pydantic_settings.BaseSettings):
     ADMIN_EMAIL: str
@@ -15,9 +19,10 @@ class Config(pydantic_settings.BaseSettings):
     DB_USER: str
     DB_PASSWORD: str
     
-    
-    class Config:
-        env_file = '.env'
+    model_config = SettingsConfigDict(
+        env_file='.env.template' if os.path.exists('.env.template') else None,
+        env_file_encoding='utf-8'
+    )
 
 config = Config()
 

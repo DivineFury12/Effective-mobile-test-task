@@ -3,46 +3,48 @@ import enum
 import re
 
 import pydantic
+from pydantic import ConfigDict, Field, field_validator, model_validator, EmailStr
+
 
 class Role(str, enum.Enum):
     ADMIN = 'ADMIN'
     MANAGER = 'MANAGER'
     USER = 'USER'
 
+
 class RegistrationSchema(pydantic.BaseModel):
-    name: str = pydantic.Field(
+    name: str = Field(
         ...,
         min_length=2,
         max_length=50,
         description='Имя (от 2 до 50 символов)',
-        )
-    surname: str = pydantic.Field(
+    )
+    surname: str = Field(
         ...,
         min_length=2,
         max_length=50,
         description='Фамилия (от 2 до 50 символов)',
     )
-    email: pydantic.EmailStr = pydantic.Field(
+    email: EmailStr = Field(
         ...,
         description='Электронная почта',
         max_length=254,
     )
-    password: str = pydantic.Field(
+    password: str = Field(
         ...,
         min_length=5,
         max_length=50,
         description='Пароль (от 5 до 50 символов)',
-        )
-    password_again: str = pydantic.Field(
+    )
+    password_again: str = Field(
         ...,
         min_length=5,
         max_length=50,
         description='Пароль (от 5 до 50 символов)',
-        )
-
+    )
     
     @classmethod
-    @pydantic.field_validator('password')
+    @field_validator('password')
     def check_password_strength(cls, password: str) -> str:
         if not re.search(r'\w', password):
             raise ValueError(
@@ -52,8 +54,9 @@ class RegistrationSchema(pydantic.BaseModel):
             raise ValueError(
                 'Пароль должен содержать хотя бы 1 цифру'
             )
+        return password
     
-    @pydantic.model_validator(mode='after')
+    @model_validator(mode='after')
     def check_passwords_match(self):
         if self.password != self.password_again:
             raise ValueError(
@@ -61,29 +64,31 @@ class RegistrationSchema(pydantic.BaseModel):
             )
         return self
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
+
 
 class RegistrationResponse(pydantic.BaseModel):
     name: str
     surname: str
-    email: pydantic.EmailStr
-    created_at: datetime.datetime = pydantic.Field(
+    email: EmailStr
+    created_at: datetime.datetime = Field(
         default_factory=lambda: datetime.datetime.now(datetime.timezone.utc)
     )
-    updated_at: datetime.datetime = pydantic.Field(
+    updated_at: datetime.datetime = Field(
         default_factory=lambda: datetime.datetime.now(datetime.timezone.utc)
     )
+    
+    model_config = ConfigDict(from_attributes=True)
 
 
 class UserLogin(pydantic.BaseModel):
-    email: pydantic.EmailStr = pydantic.Field(
+    email: EmailStr = Field(
         ...,
         description='Электронная почта',
     )
-    password: str = pydantic.Field(
+    password: str = Field(
         ...,
         min_length=5,
         max_length=50,
         description='Пароль (от 5 до 50 символов)',
-        )
+    )

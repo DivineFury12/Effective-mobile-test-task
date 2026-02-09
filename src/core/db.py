@@ -29,7 +29,7 @@ class Base(sqlalchemy.orm.DeclarativeBase,
     
     @sqlalchemy.orm.declared_attr.directive
     def __tablename__(cls):
-        return f'{cls.__name__.lower()}'
+        return f'{cls.__name__.lower()}s'
     
     created_at: sqlalchemy.orm.Mapped[datetime.datetime] = sqlalchemy.orm.mapped_column(
         server_default=sqlalchemy.text('CURRENT_TIMESTAMP')

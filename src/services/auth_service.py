@@ -1,4 +1,5 @@
 import datetime
+import uuid
 
 import fastapi
 import jose.jwt
@@ -89,7 +90,16 @@ async def get_current_user(
             detail='Нет информации об ID пользователя в токене',
         )
     
-    user = await users_dao.read(user_id)
+    # ВАЖНО: Преобразуем строку в UUID для использования в DAO
+    try:
+        user_uuid = uuid.UUID(user_id)
+    except ValueError:
+        raise fastapi.HTTPException(
+            status_code=fastapi.status.HTTP_400_BAD_REQUEST,
+            detail='Неверный формат ID пользователя в токене',
+        )
+    
+    user = await users_dao.read(user_uuid)
     
     return user
 
@@ -108,4 +118,3 @@ async def get_current_if_admin(current_user: src.models.user_models = (
         status_code=fastapi.status.HTTP_403_FORBIDDEN,
         detail='У вас нет прав администратора',
     )
-    

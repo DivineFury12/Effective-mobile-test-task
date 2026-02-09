@@ -6,17 +6,26 @@ import sqlalchemy.orm
 import src.core.db
 import src.schemas.auth_schemas
 
-class Users(src.core.db.Base):
+class User(src.core.db.Base):
     id: sqlalchemy.orm.Mapped[uuid.UUID] = (
         sqlalchemy.orm.mapped_column(
             primary_key=True,
             default=uuid.uuid4,
         )
     )
-    email: sqlalchemy.orm.Mapped[str]
-    password: sqlalchemy.orm.Mapped[str]
-    name = sqlalchemy.orm.Mapped[str]
-    surname = sqlalchemy.orm.Mapped[str]
+    email: sqlalchemy.orm.Mapped[str] = sqlalchemy.orm.mapped_column(
+        unique=True,
+        nullable=False,
+    )
+    password: sqlalchemy.orm.Mapped[str] = sqlalchemy.orm.mapped_column(
+        nullable=False
+    )
+    name: sqlalchemy.orm.Mapped[str] = sqlalchemy.orm.mapped_column(
+        nullable=False,
+    )
+    surname: sqlalchemy.orm.Mapped[str] = sqlalchemy.orm.mapped_column(
+        nullable=False,
+    )
     role: sqlalchemy.orm.Mapped[src.schemas.auth_schemas.Role] = (
         sqlalchemy.orm.mapped_column(
             default=src.schemas.auth_schemas.Role.USER,
